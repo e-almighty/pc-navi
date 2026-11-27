@@ -59,6 +59,9 @@
 /* 質問文の前に置く前置きの一文（lead） */
 .question-lead{margin:0 0 14px;font-size:clamp(24px,2.4vw,28px);font-weight:700;line-height:1.55;color:var(--blue);font-feature-settings:"palt"}
 .question-lead .ph{display:inline-block}
+/* 10問目「8時間から10時間」：2段目に少し大きめの赤字で（2026-11-27 SHO指定） */
+.question-lead .ph:has(.lead-big){display:block}
+.lead-big{font-size:1.45em;line-height:1.3}
 @media(max-width:600px){.question-lead{font-size:20px;margin-bottom:10px}.question-lead .ph{display:inline}}
 
 /* サポートパックの提案表示 */

@@ -27,7 +27,7 @@ const QUESTIONS = {
  // 9 案内役（第3幕　いいえ＝身近に相談できる方がいない）
  advisor:{label:'困ったときの相談先',lead:['回復キーの画面や','リカバリー画面　','ブルー画面　','Officeの手続き画面は','突然やってきます'],title:['パソコンで困ったときに','身近に','<strong class="warn">相談できる方</strong>は','いらっしゃいますか？'],summary:'パソコンで困ったときに身近に相談できる方はいらっしゃいますか？',help:[['ご家族やお知り合いなど'],['すぐに頼める方がいるかどうかで','お選びください']],yes:'家族や知り合いに相談できる',no:'いない・頼みにくい',anxious:'no',next:{yes:'effort',no:'effort'}},
  // 10 解決（はい＝おまかせ）
- effort:{label:'設定にかかる時間と手間',lead:['ここまでの備えをすべてそろえるには','<strong class="warn">8時間から10時間</strong>かかります'],title:['その時間とお手間を','私たちに','おまかせいただけますでしょうか？'],summary:'設定の時間（8時間から10時間）とお手間をおまかせいただけますでしょうか？',help:[['おまかせいただければ','お客様のお手間はゼロ'],['動作を確かめてから','お渡しします']],yes:'まかせて手間をゼロにしたい',no:'まずは自分でやってみる',next:{yes:'result',no:'result'}}
+ effort:{label:'設定にかかる時間と手間',lead:['ここまでの備えをすべてそろえるには','<strong class="warn lead-big">8時間から10時間</strong>かかります'],title:['その時間とお手間を','私たちに','おまかせいただけますでしょうか？'],summary:'設定の時間（8時間から10時間）とお手間をおまかせいただけますでしょうか？',help:[['おまかせいただければ','お客様のお手間はゼロ'],['動作を確かめてから','お渡しします']],yes:'まかせて手間をゼロにしたい',no:'まずは自分でやってみる',next:{yes:'result',no:'result'}}
 };
 const GAP_IDS=['account','office','securityPlan','bitlockerKey','recovery'];
 const phr=parts=>parts.map(p=>'<span class="ph">'+p+'</span>').join('');
