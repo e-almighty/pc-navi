@@ -2,7 +2,7 @@
 // 画面やプログラム（html / js / css）は「まずネットから最新を取り 取れなければ保存分を使う」
 // 写真やアイコンは「保存分を先に使う」
 // 中身を更新したら CACHE の番号を1つ上げる
-const CACHE = 'pcnavi-v7';
+const CACHE = 'pcnavi-v8';
 const ASSETS = [
   './', 'index.html', 'app.js', 'style.css', 'manifest.json',
   'photos/new-laptop.png', 'photos/laptop-setup.png', 'photos/support-consultation.png',
@@ -10,7 +10,8 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // ブラウザの一時保存（GitHub Pages は10分）を通さず 必ず最新を取り込む
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
@@ -36,7 +37,8 @@ self.addEventListener('fetch', event => {
 });
 
 function fetchAndStore(request) {
-  return fetch(request).then(response => {
+  // no-cache：ブラウザの一時保存があっても 毎回サーバーに新しい版がないか確かめる
+  return fetch(request, { cache: 'no-cache' }).then(response => {
     if (response.ok) {
       const copy = response.clone();
       caches.open(CACHE).then(cache => cache.put(request, copy));
