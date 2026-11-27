@@ -4,31 +4,35 @@
 // 質問文 lead・title・help は「文節の配列」で書く（画面では文節の切れ目でだけ改行される）
 // help は行ごとの配列  [[1行目の文節…],[2行目の文節…]]   強調したい所は <strong class="warn">…</strong>
 const QUESTION_COUNT=10;
+// 2026-11-27 全面改装：ビジネスストーリーテリングの流れ（SHO指定）
+// 主人公はお客様　お店は案内役
+// 第1幕 期待（1〜3）→ 第2幕 衝突（4〜8　事実だけで「知らなかった」に気づく）→ 第3幕 解決（9〜10　案内役の不在 → おまかせ）
+// 変更前は 控え_2026-11-27_全面改装前/app.js
 const QUESTIONS = {
- // 1 入口
+ // 1 入口（第1幕 期待）
  start:{label:'パソコンのご購入について',title:['今回のパソコンは','どのように','選ばれましたか？'],help:[['ご購入時の状況に近い方を選んでください']],yesLabel:'ご自身で選んだ',noLabel:'スタッフのおすすめ',yes:'ご自身で選んで購入した',no:'店頭スタッフに勧められて購入した',next:{yes:'aiSelf',no:'aiStaff'}},
- // 2 AI
- aiSelf:{label:'AIという新しいパートナー',lead:['AIをご利用いただける','パソコンになります'],title:['今回ご購入のパソコンは','あなたのパートナーとして','今後 活用されることになると','思いますが','ご存じでしたか？'],summary:'今回ご購入のパソコンはあなたのパートナーとして今後活用されることになると思いますがご存じでしたか？',help:[['これからのパソコンは','AIと一緒に考えたり','作業を進めたりする','一台にもなります　','AIを身近な相談相手として','活用できます']],yes:'知っていた・イメージできる',no:'知らなかった・詳しく知りたい',next:{yes:'selfSetup',no:'aiSetup'}},
- aiStaff:{label:'AIという新しいパートナー',lead:['AIをご利用いただける','パソコンになります'],title:['今回ご購入のパソコンは','あなたのパートナーとして','今後 活用されることになると','思いますが','ご存じでしたか？'],summary:'今回ご購入のパソコンはあなたのパートナーとして今後活用されることになると思いますがご存じでしたか？',help:[['これからのパソコンは','AIと一緒に考えたり','作業を進めたりする','一台にもなります　','AIを身近な相談相手として','活用できます']],yes:'知っていた・イメージできる',no:'知らなかった・詳しく知りたい',next:{yes:'staffConcern',no:'aiSetup'}},
- // 3 使い始めの不安
- selfSetup:{label:'初期設定について',title:['使い始めるための','初期設定は','ご自身で','できそうですか？'],help:[['インターネットへの接続','アカウントの設定','更新など'],['ひとりで進めるのが不安な場合は','「いいえ」を選んでください']],yes:'自分で進められそう',no:'手伝ってほしい・不安がある',anxious:'no',next:{yes:'account',no:'account'}},
- staffConcern:{label:'ご購入後の気がかり',title:['新しいパソコンの設定や','使い始める準備に','不安はありますか？'],help:[['「何から始めたらいいかわからない」','「設定を一緒にやってほしい」など'],['小さなことでも大丈夫です']],yes:'気になることがある',no:'今のところ不安はない',anxious:'yes',next:{yes:'account',no:'account'}},
- aiSetup:{label:'AIと使い始める準備',title:['初期設定と','AIの使い始めを','私たちと一緒に','確認させていただけますか？'],summary:'初期設定とAIの使い始めを私たちと一緒に確認させていただけますか？',help:[['AIは調べたいことの整理や','文章づくりを手伝う','相談相手になります'],['初期設定とあわせて','基本の設定をご案内できます']],yes:'一緒に確認してほしい',no:'まずは自分で試したい',anxious:'yes',next:{yes:'account',no:'account'}},
- // 4〜8 気づきの質問（いいえ＝まだ備えができていない）
+ // 2 AIという新しいパートナー（1問目の答えで2種類　中身は同じ）
+ aiSelf:{label:'AIという新しいパートナー',lead:['AIをご利用いただける','パソコンになります'],title:['今回ご購入のパソコンは','あなたのパートナーとして','今後 活用されることになると','思いますが','ご存じでしたか？'],summary:'今回ご購入のパソコンはあなたのパートナーとして今後活用されることになると思いますがご存じでしたか？',help:[['これからのパソコンは','AIと一緒に考えたり','作業を進めたりする','一台にもなります　','AIを身近な相談相手として','活用できます']],yes:'知っていた・イメージできる',no:'知らなかった・詳しく知りたい',next:{yes:'dataKeep',no:'dataKeep'}},
+ aiStaff:{label:'AIという新しいパートナー',lead:['AIをご利用いただける','パソコンになります'],title:['今回ご購入のパソコンは','あなたのパートナーとして','今後 活用されることになると','思いますが','ご存じでしたか？'],summary:'今回ご購入のパソコンはあなたのパートナーとして今後活用されることになると思いますがご存じでしたか？',help:[['これからのパソコンは','AIと一緒に考えたり','作業を進めたりする','一台にもなります　','AIを身近な相談相手として','活用できます']],yes:'知っていた・イメージできる',no:'知らなかった・詳しく知りたい',next:{yes:'dataKeep',no:'dataKeep'}},
+ // 3 守りたいもの（物語の「失いたくないもの」を本人に言ってもらう）
+ dataKeep:{label:'このパソコンに残すもの',title:['このパソコンに','写真や大切なデータを','残していかれますか？'],summary:'このパソコンに写真や大切なデータを残していかれますか？',help:[['写真　住所録　お仕事の書類など'],['このパソコンに残していくものを','思い浮かべてみてください']],yes:'写真や書類を残していく',no:'ネットや動画が中心',next:{yes:'account',no:'account'}},
+ // 4〜8 気づきの質問（第2幕 衝突　いいえ＝まだ備えができていない）
  account:{label:'Microsoftアカウント',lead:['このパソコンは','Microsoftアカウントが','すべてのカギになります'],title:['Microsoftアカウントと','パスワードを','控えてありますか？'],summary:'Microsoftアカウントとパスワードを控えてありますか？',help:[['忘れてしまうと','Officeの入れ直しや','回復キーの確認が'],['<strong class="warn">できなくなることがあります</strong>']],yes:'控えてある・すぐに言える',no:'まだ・自信がない',gap:'Microsoftアカウントの控えがまだできていません',next:{yes:'office',no:'office'}},
- office:{label:'Officeの種類と期限',lead:['Officeには「買い切り」と「定期払い」があり','使い始めの手続きに期限がある場合もあります'],title:['今回ご購入のパソコンに','付属している','Microsoft Officeの','種類と期限があることを','ご存じですか？'],summary:'今回ご購入のパソコンに付属しているMicrosoft Officeの種類と期限があることをご存じですか？',help:[['Office 2024は買い切り','Microsoft 365は定期払いです'],['期限を過ぎると','<strong class="warn">特典が取り消される</strong>','ことがあります']],yes:'どちらも分かっている',no:'分からない・確認したい',gap:'Officeの種類と使い始めの期限が未確認です',next:{yes:'bitlocker',no:'bitlocker'}},
- bitlocker:{label:'大切なデータを守る仕組み',lead:['最近のパソコンは','中のデータが自動で','暗号化されることがあります'],title:['「BitLocker」という','仕組みを','ご存じですか？'],help:[['パソコンの中のデータを','他の人に読まれにくくする','仕組みです'],['知らないうちに','有効になっている場合があります']],yes:'だいたい分かる',no:'初めて聞いた',gap:'BitLocker（データの暗号化）をご存じありませんでした',next:{yes:'bitlockerKey',no:'bitlockerKey'}},
- bitlockerKey:{label:'BitLockerの回復キー',lead:['ある日突然','「回復キーを入力してください」と','表示されることがあります'],title:['48桁の回復キーを','すぐに用意できますか？'],help:[['回復キーが見つからないと','パソコンを初期化するしかなく'],['<strong class="warn">中のデータはすべて消えます</strong>　','Microsoftでも再発行はできません']],yes:'保管先を確認してある',no:'用意できない・分からない',gap:'回復キーをすぐに用意できる状態ではありません',next:{yes:'recovery',no:'recovery'}},
- recovery:{label:'いざというときの備え',lead:['リカバリメディアは','多くのパソコンに付属していません','使い始めにご自身で作る必要があります'],title:['パソコンにトラブルがあった場合に','パソコンを復旧させるための','「リカバリメディア」を','ご存じですか？'],summary:'パソコンにトラブルがあった場合にパソコンを復旧させるための「リカバリメディア」をご存じですか？',help:[['パソコンを買ったときの状態に','戻すためのUSBメモリーです'],['<strong class="warn">起動しなくなってからでは作れません</strong>　','必ず必要な備えです']],yes:'知っている・作るつもりでいる',no:'初めて聞いた・分からない',gap:'リカバリメディアをご存じありませんでした　使い始めに作成が必要です',next:{yes:'security',no:'security'}},
- // 9 セキュリティソフト（2026-11-27 SHO指定で「ご自宅まで伺う」から変更　パックの選び分けには使わない）
- security:{label:'セキュリティソフト',lead:['セキュリティソフトは','何かお使いのものは','ございますか'],title:['現在お使いの','セキュリティソフトを','引き続き継続して','お使いになられますか？'],summary:'現在お使いのセキュリティソフトを引き続き継続してお使いになられますか？',help:[['ウイルスなどから','パソコンを守るソフトです'],['以前のパソコンで','お使いのものも含みます']],yes:'引き続き使う',no:'使わない・持っていない',next:{yes:'effort',no:'effort'}},
- // 10 締め（はい＝おまかせ）
- effort:{label:'設定にかかる時間と手間',lead:['ここまでの確認と設定には','8時間から10時間かかります'],title:['その時間とお手間を','私たちに','おまかせいただけますでしょうか？'],summary:'設定の時間（8時間から10時間）とお手間をおまかせいただけますでしょうか？',help:[['おまかせいただければ','お客様のお手間はゼロ'],['動作を確かめてから','お渡しします']],yes:'まかせて手間をゼロにしたい',no:'まずは自分でやってみる',next:{yes:'result',no:'result'}}
+ office:{label:'Officeの種類と期限',lead:['Officeには「買い切り」と「定期払い」があり','使い始めの手続きに期限がある場合もあります'],title:['今回ご購入のパソコンに','付属している','Microsoft Officeの','種類と期限があることを','ご存じですか？'],summary:'今回ご購入のパソコンに付属しているMicrosoft Officeの種類と期限があることをご存じですか？',help:[['Office 2024は買い切り','Microsoft 365は定期払いです'],['期限を過ぎると','<strong class="warn">特典が取り消される</strong>','ことがあります']],yes:'どちらも分かっている',no:'分からない・確認したい',gap:'Officeの種類と使い始めの期限が未確認です',next:{yes:'securityPlan',no:'securityPlan'}},
+ // 6 セキュリティソフト（id は securityPlan　11/27 昼の「引き続きお使いになられますか」security とは意味が違うので分けて集計する）
+ securityPlan:{label:'セキュリティソフト',lead:['インターネットを使うパソコンには','セキュリティの備えが欠かせません'],title:['新しいパソコンを守る','セキュリティソフトは','もうお決まりですか？'],summary:'新しいパソコンを守るセキュリティソフトはもうお決まりですか？',help:[['前のパソコンのソフトを使う場合も','新しいパソコンに'],['入れ直す手続きが必要です']],yes:'決まっている・手続きも分かる',no:'まだ・よく分からない',gap:'新しいパソコンのセキュリティソフトがまだ決まっていません',next:{yes:'bitlockerKey',no:'bitlockerKey'}},
+ // 7 衝突の山場（BitLocker の説明は前置きにまとめた）
+ bitlockerKey:{label:'BitLockerの回復キー',lead:['最近のパソコンは「BitLocker」でデータが暗号化され','ある日突然「回復キー」を求められることがあります'],title:['48桁の回復キーを','すぐに用意できますか？'],help:[['回復キーが見つからないと','パソコンを初期化するしかなく'],['<strong class="warn">中のデータはすべて消えます</strong>　','Microsoftでも再発行はできません']],yes:'保管先を確認してある',no:'用意できない・分からない',gap:'回復キーをすぐに用意できる状態ではありません',next:{yes:'recovery',no:'recovery'}},
+ recovery:{label:'いざというときの備え',lead:['リカバリメディアは','多くのパソコンに付属していません','使い始めにご自身で作る必要があります'],title:['パソコンにトラブルがあった場合に','パソコンを復旧させるための','「リカバリメディア」を','ご存じですか？'],summary:'パソコンにトラブルがあった場合にパソコンを復旧させるための「リカバリメディア」をご存じですか？',help:[['パソコンを買ったときの状態に','戻すためのUSBメモリーです'],['<strong class="warn">起動しなくなってからでは作れません</strong>　','必ず必要な備えです']],yes:'知っている・作るつもりでいる',no:'初めて聞いた・分からない',gap:'リカバリメディアをご存じありませんでした　使い始めに作成が必要です',next:{yes:'advisor',no:'advisor'}},
+ // 9 案内役（第3幕　いいえ＝身近に相談できる方がいない）
+ advisor:{label:'困ったときの相談先',lead:['回復キーの画面や','Officeの手続きは','突然やってきます'],title:['パソコンで困ったときに','身近に','相談できる方は','いらっしゃいますか？'],summary:'パソコンで困ったときに身近に相談できる方はいらっしゃいますか？',help:[['ご家族やお知り合いなど'],['すぐに頼める方がいるかどうかで','お選びください']],yes:'家族や知り合いに相談できる',no:'いない・頼みにくい',anxious:'no',next:{yes:'effort',no:'effort'}},
+ // 10 解決（はい＝おまかせ）
+ effort:{label:'設定にかかる時間と手間',lead:['ここまでの備えをすべてそろえるには','8時間から10時間かかります'],title:['その時間とお手間を','私たちに','おまかせいただけますでしょうか？'],summary:'設定の時間（8時間から10時間）とお手間をおまかせいただけますでしょうか？',help:[['おまかせいただければ','お客様のお手間はゼロ'],['動作を確かめてから','お渡しします']],yes:'まかせて手間をゼロにしたい',no:'まずは自分でやってみる',next:{yes:'result',no:'result'}}
 };
-const GAP_IDS=['account','office','bitlocker','bitlockerKey','recovery'];
+const GAP_IDS=['account','office','securityPlan','bitlockerKey','recovery'];
 const phr=parts=>parts.map(p=>'<span class="ph">'+p+'</span>').join('');
 const plain=parts=>parts.join('').replace(/<[^>]+>/g,'');
-const titleText=q=>q.summary || plain(q.title);
+const titleText=q=>q?(q.summary || plain(q.title)):'（以前の質問）';
 
 // サポートパック（2026-09-20 SHO指定）
 // すべてのお客様に必ず3パックのどれかを提案する
@@ -44,7 +48,7 @@ const gapList=()=>GAP_IDS.filter(id=>answerOf(id)==='no');
 const isAnxious=()=>history.some(h=>QUESTIONS[h.id].anxious===h.answer);
 function packKey(){
  // 訪問パックは質問からは選ばない（2026-11-27 SHO指定　結果ページの一覧には並ぶ）
- // まずは自分でやってみる方で 不安がなく 備えの抜けも少ない → スタンダードで十分
+ // まずは自分でやってみる方で 身近に相談できる方がいて 備えの抜けも少ない → スタンダードで十分
  if(answerOf('effort')==='no'&&!isAnxious()&&gapList().length<=2)return 'standard';
  // それ以外は当店いちばんのおすすめ
  return 'backup';
@@ -52,8 +56,9 @@ function packKey(){
 function recommendation(){
  const key=packKey(),pack=PACKS[key];
  const reasons=gapList().map(id=>QUESTIONS[id].gap);
+ if(answerOf('dataKeep')==='yes'&&reasons.length)reasons.unshift('このパソコンに写真や大切なデータを残していかれます');
+ if(isAnxious())reasons.push('困ったときにすぐ相談できる方が身近にいらっしゃいません');
  if(answerOf('effort')==='yes')reasons.push('設定の時間とお手間はおまかせしたいとのご希望です');
- if(isAnxious())reasons.push('使い始めの設定に不安をお持ちです');
  if(!reasons.length)reasons.push('備えはしっかりできています　使い始めをスムーズにするお手伝いをします');
  return {key,pack,name:pack.name,reasons};
 }
@@ -62,8 +67,11 @@ function recommendation(){
 // 回答はこのiPadの中だけに保存する（外部には送らない）　個人を特定する情報は記録しない
 // 開き方：右上の「約3分・全10問」を続けて5回タップ
 const STORE_KEY='pcnavi.records.v1';
-const POS={start:1,aiSelf:2,aiStaff:2,selfSetup:3,staffConcern:3,aiSetup:3,account:4,office:5,bitlocker:6,bitlockerKey:7,recovery:8,security:9,homeSetup:9,effort:10}; // homeSetup は 2026-11-27 より前の記録の9問目
-const STAT_ROWS=[['start'],['aiSelf','aiStaff'],['selfSetup'],['staffConcern'],['aiSetup'],['account'],['office'],['bitlocker'],['bitlockerKey'],['recovery'],['security'],['effort']];
+const POS={start:1,aiSelf:2,aiStaff:2,dataKeep:3,account:4,office:5,securityPlan:6,bitlockerKey:7,recovery:8,advisor:9,effort:10};
+// 全面改装（2026-11-27）より前の記録の並び　記録に v:2 が無ければこちらで列を決める
+const OLD_POS={start:1,aiSelf:2,aiStaff:2,selfSetup:3,staffConcern:3,aiSetup:3,account:4,office:5,bitlocker:6,bitlockerKey:7,recovery:8,security:9,homeSetup:9,effort:10};
+const posOf=(r,q)=>(r.v===2?POS:OLD_POS)[q];
+const STAT_ROWS=[['start'],['aiSelf','aiStaff'],['dataKeep'],['account'],['office'],['securityPlan'],['bitlockerKey'],['recovery'],['advisor'],['effort']];
 const Q3_TAG={selfSetup:'ご自身で選んだ方',staffConcern:'スタッフおすすめの方',aiSetup:'AIをご存じなかった方'};
 const SETTINGS_KEY='pcnavi.settings.v1';
 let sessionId=null,syncing=false,syncNote='';
@@ -77,7 +85,7 @@ const saveSettings=s=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(s));
 function recordSession(consult){
  if(!sessionId)sessionId=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
  const list=loadRecords(),i=list.findIndex(r=>r.id===sessionId);
- const rec={id:sessionId,at:i>=0?list[i].at:new Date().toISOString(),device:loadSettings().device,answers:history.map(h=>({q:h.id,a:h.answer})),pack:packKey(),consult:consult || (i>=0?list[i].consult:null),outcome:i>=0?(list[i].outcome||null):null,sent:false};
+ const rec={id:sessionId,at:i>=0?list[i].at:new Date().toISOString(),device:loadSettings().device,v:2,answers:history.map(h=>({q:h.id,a:h.answer})),pack:packKey(),consult:consult || (i>=0?list[i].consult:null),outcome:i>=0?(list[i].outcome||null):null,sent:false};
  if(i>=0)list[i]=rec;else list.push(rec);
  saveRecords(list);
  syncRecords();
@@ -95,9 +103,9 @@ const outcomeLabel=v=>v==='lost'?'未成約':PACKS[v]?'成約':'未記入';
 const outcomePack=v=>PACKS[v]?PACKS[v].name:'';
 // 未送信の記録を1件ずつ受付窓口へ送る　同じお客様の記録は上書きされる　電波がないときは次の機会に送る
 function toRow(r){
- const cells=Array.from({length:QUESTION_COUNT},(_,i)=>{const x=r.answers.find(v=>POS[v.q]===i+1);return x?answerLabel(x.q,x.a):'';});
- const q3=r.answers.find(v=>POS[v.q]===3);
- return {id:r.id,at:when(r.at),device:r.device || loadSettings().device,answers:cells,q3:q3?Q3_TAG[q3.q]:'',pack:PACKS[r.pack]?PACKS[r.pack].name:'',consult:consultLabel(r.consult),outcome:outcomeLabel(r.outcome),outcomePack:outcomePack(r.outcome)};
+ const cells=Array.from({length:QUESTION_COUNT},(_,i)=>{const x=r.answers.find(v=>posOf(r,v.q)===i+1);return x?answerLabel(x.q,x.a):'';});
+ const q3=r.answers.find(v=>posOf(r,v.q)===3);
+ return {id:r.id,at:when(r.at),device:r.device || loadSettings().device,answers:cells,q3:q3?(Q3_TAG[q3.q]||''):'',pack:PACKS[r.pack]?PACKS[r.pack].name:'',consult:consultLabel(r.consult),outcome:outcomeLabel(r.outcome),outcomePack:outcomePack(r.outcome)};
 }
 async function syncRecords(){
  const s=loadSettings();
@@ -137,7 +145,7 @@ function adminView(){
  const outcomes=[['成約',won],['未成約',lost],['未記入',blank]].map(v=>`<tr><td class="q">${v[0]}</td><td class="num">${v[1]}<small>${pct(v[1],total)}%</small></td></tr>`).join('')+`<tr><td class="q"><b>成約率</b>（成約 ÷ 成約と未成約の合計）</td><td class="num">${won+lost?pct(won,won+lost)+'%':'-'}</td></tr>`;
  const wonPacks=PACK_ORDER.map(k=>{const n=list.filter(r=>r.outcome===k).length;return `<tr><td class="q">${PACKS[k].name}</td><td class="num">${n}<small>${pct(n,won)}%</small></td></tr>`;}).join('');
  const people=list.slice().reverse().slice(0,300).map(r=>{
-  const cells=Array.from({length:QUESTION_COUNT},(_,i)=>{const x=r.answers.find(v=>POS[v.q]===i+1);return x?`<td class="${x.a}">${answerLabel(x.q,x.a)}</td>`:'<td>-</td>';}).join('');
+  const cells=Array.from({length:QUESTION_COUNT},(_,i)=>{const x=r.answers.find(v=>posOf(r,v.q)===i+1);return x?`<td class="${x.a}">${answerLabel(x.q,x.a)}</td>`:'<td>-</td>';}).join('');
   return `<tr><td class="when">${when(r.at)}</td>${cells}<td class="q">${PACKS[r.pack]?PACKS[r.pack].name:'-'}</td><td>${consultLabel(r.consult)}</td><td><select class="admin-outcome" data-id="${r.id}"><option value="">未記入</option>${PACK_ORDER.map(k=>`<option value="${k}" ${r.outcome===k?'selected':''}>成約 ${PACKS[k].name}</option>`).join('')}<option value="lost" ${r.outcome==='lost'?'selected':''}>未成約</option></select></td></tr>`;
  }).join('');
  return `<section class="admin"><div class="admin-head"><div><span class="tag">スタッフ専用</span><h1>回答の集計</h1><p>このiPadで記録されたお客様 <b>${total}</b> 人　${set.pass?`未送信 <b>${unsent}</b> 件`:'合言葉が未設定のためこのiPadの中だけに保存しています'}</p></div><div class="admin-actions"><button class="admin-button" data-action="admin-csv" ${total?'':'disabled'}>CSVで書き出す</button><button class="admin-button danger" data-action="admin-clear" ${total?'':'disabled'}>記録をすべて消す</button><button class="admin-button primary" data-action="admin-close">お客様の画面に戻る</button></div></div>
@@ -150,9 +158,9 @@ function adminView(){
 function exportCsv(){
  const head=['日時',...Array.from({length:QUESTION_COUNT},(_,i)=>(i+1)+'問目'),'3問目の種類','おすすめパック','最後の選択','成約','成約したパック'];
  const lines=loadRecords().map(r=>{
-  const cells=Array.from({length:QUESTION_COUNT},(_,i)=>{const x=r.answers.find(v=>POS[v.q]===i+1);return x?answerLabel(x.q,x.a):'';});
-  const q3=r.answers.find(v=>POS[v.q]===3);
-  return [when(r.at),...cells,q3?Q3_TAG[q3.q]:'',PACKS[r.pack]?PACKS[r.pack].name:'',consultLabel(r.consult),outcomeLabel(r.outcome),outcomePack(r.outcome)];
+  const cells=Array.from({length:QUESTION_COUNT},(_,i)=>{const x=r.answers.find(v=>posOf(r,v.q)===i+1);return x?answerLabel(x.q,x.a):'';});
+  const q3=r.answers.find(v=>posOf(r,v.q)===3);
+  return [when(r.at),...cells,q3?(Q3_TAG[q3.q]||''):'',PACKS[r.pack]?PACKS[r.pack].name:'',consultLabel(r.consult),outcomeLabel(r.outcome),outcomePack(r.outcome)];
  });
  const csv='\ufeff'+[head,...lines].map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  const d=new Date(),p=n=>String(n).padStart(2,'0'),name='pc-navi-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'.csv';
@@ -188,7 +196,7 @@ function render(focus=true){
   stage=2;const r=recommendation(),interested=screen==='handoff';
   html=`<section class="content handoff fade-in"><span class="tag">${interested?'相談内容の確認':'今回の回答まとめ'}</span><h1>${interested?'この画面を担当者にお見せください　':'必要になったときにご相談ください　'}</h1><p class="helper">${interested?'ご希望を伺いパックの内容と料金をご案内するための確認画面です　':'今回の回答から次のパックをご提案しました　今すぐ決めなくても大丈夫です　'}</p><div class="recommendation is-pack"><span class="eyebrow">${interested?'相談したいパック':'今回のご提案'}</span><span class="pack-badge">${r.pack.badge}</span><h2>${r.name}</h2></div>${staffBox()}<ul class="answer-list">${history.map(h=>`<li><span>${titleText(QUESTIONS[h.id])}</span><b>${h.id==='start'?(h.answer==='yes'?'ご自身で選択':'スタッフのおすすめ'):(h.answer==='yes'?'はい':'いいえ')}</b></li>`).join('')}</ul><p class="micro">この試作では申込送信・予約は行われません　受付先は未設定です　</p><div class="navrow"><button class="text-button" data-action="result">← ご提案に戻る</button><button class="text-button" data-action="restart">最初の質問へ</button></div></section>`;
  }
- const photo=screen==='start'?'new-laptop':['selfSetup','aiSetup','account','office','bitlocker','bitlockerKey','recovery'].includes(screen)?'laptop-setup':'support-consultation';
+ const photo=screen==='start'?'new-laptop':['dataKeep','account','office','securityPlan','bitlockerKey','recovery'].includes(screen)?'laptop-setup':'support-consultation';
  main.innerHTML=`<div class="stage photo-${photo}">${aside(stage)}${html}</div>`;
  if(focus){main.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 }
