@@ -19,9 +19,9 @@ const QUESTIONS = {
  office:{label:'Officeの種類と期限',lead:['Officeには「買い切り」と「定期払い」があり','使い始めの手続きに期限がある場合もあります'],title:['ご自分のOfficeの','種類と期限を','ご存じですか？'],help:[['Office 2024は買い切り','Microsoft 365は定期払いです'],['期限を過ぎると','<strong class="warn">特典が取り消される</strong>','ことがあります']],yes:'どちらも分かっている',no:'分からない・確認したい',gap:'Officeの種類と使い始めの期限が未確認です',next:{yes:'bitlocker',no:'bitlocker'}},
  bitlocker:{label:'大切なデータを守る仕組み',lead:['最近のパソコンは','中のデータが自動で','暗号化されることがあります'],title:['「BitLocker」という','仕組みを','ご存じですか？'],help:[['パソコンの中のデータを','他の人に読まれにくくする','仕組みです'],['知らないうちに','有効になっている場合があります']],yes:'だいたい分かる',no:'初めて聞いた',gap:'BitLocker（データの暗号化）をご存じありませんでした',next:{yes:'bitlockerKey',no:'bitlockerKey'}},
  bitlockerKey:{label:'BitLockerの回復キー',lead:['ある日突然','「回復キーを入力してください」と','表示されることがあります'],title:['48桁の回復キーを','すぐに用意できますか？'],help:[['回復キーが見つからないと','パソコンを初期化するしかなく'],['<strong class="warn">中のデータはすべて消えます</strong>　','Microsoftでも再発行はできません']],yes:'保管先を確認してある',no:'用意できない・分からない',gap:'回復キーをすぐに用意できる状態ではありません',next:{yes:'recovery',no:'recovery'}},
- recovery:{label:'いざというときの備え',lead:['リカバリメディアは','多くのパソコンに付属していません','使い始めにご自身で作る必要があります'],title:['パソコンを元に戻すための','「リカバリメディア」を','ご存じですか？'],help:[['パソコンを買ったときの状態に','戻すためのUSBメモリーです'],['<strong class="warn">起動しなくなってからでは作れません</strong>　','必ず必要な備えです']],yes:'知っている・作るつもりでいる',no:'初めて聞いた・分からない',gap:'リカバリメディアをご存じありませんでした　使い始めに作成が必要です',next:{yes:'homeSetup',no:'homeSetup'}},
- // 9 訪問パックの判定（はい＝来てほしい）
- homeSetup:{label:'ご自宅での接続と設定',lead:['パソコンはご自宅のインターネットや','プリンターにつないで初めて使えます'],title:['ご自宅まで伺って','すぐに使える状態まで','お手伝いさせていただきましょうか？'],summary:'ご自宅まで伺ってすぐに使える状態までのお手伝いをご希望ですか？',help:[['Wi-Fiやプリンターの接続は','つまずきやすいところです'],['ご自宅で一緒に設定できます']],yes:'来てもらえると安心',no:'自分でできそう',next:{yes:'effort',no:'effort'}},
+ recovery:{label:'いざというときの備え',lead:['リカバリメディアは','多くのパソコンに付属していません','使い始めにご自身で作る必要があります'],title:['パソコンを元に戻すための','「リカバリメディア」を','ご存じですか？'],help:[['パソコンを買ったときの状態に','戻すためのUSBメモリーです'],['<strong class="warn">起動しなくなってからでは作れません</strong>　','必ず必要な備えです']],yes:'知っている・作るつもりでいる',no:'初めて聞いた・分からない',gap:'リカバリメディアをご存じありませんでした　使い始めに作成が必要です',next:{yes:'security',no:'security'}},
+ // 9 セキュリティソフト（2026-11-27 SHO指定で「ご自宅まで伺う」から変更　パックの選び分けには使わない）
+ security:{label:'セキュリティソフト',lead:['セキュリティソフトは','何かお使いのものは','ございますか'],title:['今お使いの','セキュリティソフトを','引き続き継続して','お使いになりますか？'],summary:'今お使いのセキュリティソフトを引き続き継続してお使いになりますか？',help:[['ウイルスなどから','パソコンを守るソフトです'],['以前のパソコンで','お使いのものも含みます']],yes:'引き続き使う',no:'使わない・持っていない',next:{yes:'effort',no:'effort'}},
  // 10 締め（はい＝おまかせ）
  effort:{label:'設定にかかる時間と手間',lead:['ここまでの確認と設定には','8時間から10時間かかります'],title:['その時間とお手間を','私たちに','おまかせいただけますでしょうか？'],summary:'設定の時間（8時間から10時間）とお手間をおまかせいただけますでしょうか？',help:[['おまかせいただければ','お客様のお手間はゼロ'],['動作を確かめてから','お渡しします']],yes:'まかせて手間をゼロにしたい',no:'まずは自分でやってみる',next:{yes:'result',no:'result'}}
 };
@@ -43,8 +43,7 @@ const answerOf=id=>history.find(h=>h.id===id)?.answer;
 const gapList=()=>GAP_IDS.filter(id=>answerOf(id)==='no');
 const isAnxious=()=>history.some(h=>QUESTIONS[h.id].anxious===h.answer);
 function packKey(){
- // ご自宅まで来てほしい → 訪問付き
- if(answerOf('homeSetup')==='yes')return 'visit';
+ // 訪問パックは質問からは選ばない（2026-11-27 SHO指定　結果ページの一覧には並ぶ）
  // まずは自分でやってみる方で 不安がなく 備えの抜けも少ない → スタンダードで十分
  if(answerOf('effort')==='no'&&!isAnxious()&&gapList().length<=2)return 'standard';
  // それ以外は当店いちばんのおすすめ
@@ -53,7 +52,6 @@ function packKey(){
 function recommendation(){
  const key=packKey(),pack=PACKS[key];
  const reasons=gapList().map(id=>QUESTIONS[id].gap);
- if(answerOf('homeSetup')==='yes')reasons.unshift('ご自宅での接続や設定に訪問をご希望です');
  if(answerOf('effort')==='yes')reasons.push('設定の時間とお手間はおまかせしたいとのご希望です');
  if(isAnxious())reasons.push('使い始めの設定に不安をお持ちです');
  if(!reasons.length)reasons.push('備えはしっかりできています　使い始めをスムーズにするお手伝いをします');
@@ -64,8 +62,8 @@ function recommendation(){
 // 回答はこのiPadの中だけに保存する（外部には送らない）　個人を特定する情報は記録しない
 // 開き方：右上の「約3分・全10問」を続けて5回タップ
 const STORE_KEY='pcnavi.records.v1';
-const POS={start:1,aiSelf:2,aiStaff:2,selfSetup:3,staffConcern:3,aiSetup:3,account:4,office:5,bitlocker:6,bitlockerKey:7,recovery:8,homeSetup:9,effort:10};
-const STAT_ROWS=[['start'],['aiSelf','aiStaff'],['selfSetup'],['staffConcern'],['aiSetup'],['account'],['office'],['bitlocker'],['bitlockerKey'],['recovery'],['homeSetup'],['effort']];
+const POS={start:1,aiSelf:2,aiStaff:2,selfSetup:3,staffConcern:3,aiSetup:3,account:4,office:5,bitlocker:6,bitlockerKey:7,recovery:8,security:9,homeSetup:9,effort:10}; // homeSetup は 2026-11-27 より前の記録の9問目
+const STAT_ROWS=[['start'],['aiSelf','aiStaff'],['selfSetup'],['staffConcern'],['aiSetup'],['account'],['office'],['bitlocker'],['bitlockerKey'],['recovery'],['security'],['effort']];
 const Q3_TAG={selfSetup:'ご自身で選んだ方',staffConcern:'スタッフおすすめの方',aiSetup:'AIをご存じなかった方'};
 const SETTINGS_KEY='pcnavi.settings.v1';
 let sessionId=null,syncing=false,syncNote='';
